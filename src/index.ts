@@ -35,6 +35,13 @@ export {
 export { categorizeWadLumpName, type WadLumpCategory } from './catalog/categorizeLump.js';
 export { collectCategoryNames, collectMarkerRangeNames } from './catalog/collectLumpNames.js';
 
+export {
+  lumpCategoryToCode,
+  encodeClassicThingFlags,
+  encodeClassicLineFlags,
+  nodeChildToGzstate,
+} from './formats/encodeDoomFormats.js';
+
 export { rasterizePatch, type RasterImage } from './raster/rasterizePatch.js';
 export { rasterizeFlat } from './raster/rasterizeFlat.js';
 export { rasterizeTexture } from './raster/rasterizeTexture.js';
