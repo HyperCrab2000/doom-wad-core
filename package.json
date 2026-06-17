@@ -1,0 +1,56 @@
+{
+  "name": "@hypercrab2000/doom-wad-core",
+  "version": "1.0.0",
+  "description": "Doom IWAD/PWAD parser, palette rasterization, and GZDoom-parity export for vanilla WAD assets",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sync": "node tools/sync-from-doom-wad-lab.mjs",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/HyperCrab2000/doom-wad-core.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "public"
+  },
+  "keywords": [
+    "doom",
+    "wad",
+    "iwad",
+    "pwad",
+    "gzdoom",
+    "texture",
+    "sprite"
+  ],
+  "author": "William Farmer",
+  "license": "MIT",
+  "devDependencies": {
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

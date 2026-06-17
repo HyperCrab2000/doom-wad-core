@@ -1,0 +1,29 @@
+import { difficulty } from '../constants/wadInfo.js';
+
+export interface Thing {
+  x: number;
+  y: number;
+  angle: number;
+  type: number;
+  flags: {
+    difficulty: difficulty;
+    appearsOnEasy?: boolean;
+    appearsOnMedium?: boolean;
+    appearsOnHard?: boolean;
+    isDeaf: boolean;
+    hideInSingleplayer: boolean;
+    hideInDeathmatch?: boolean;
+    hideInCoop?: boolean;
+    friendly?: boolean;
+    isDormant?: boolean;
+    class1Only?: boolean;
+    class2Only?: boolean;
+    class3Only?: boolean;
+  };
+  action?: number;
+  arg1?: number;
+  arg2?: number;
+  arg3?: number;
+  arg4?: number;
+  arg5?: number;
+}
