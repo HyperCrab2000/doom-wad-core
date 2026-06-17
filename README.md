@@ -51,6 +51,10 @@ npm run build
 
 Integration tests compare export against GZDoom fixtures in `test/fixtures/`. Regenerate fixtures from [doom-wad-lab](https://github.com/HyperCrab2000/doom-wad-lab) using `tools/gzrender-v2/dump-gzdoom-state.sh`.
 
+Full **68-map** corpus gate runs in doom-wad-lab: `npm run test:corpus`.
+
+**Documentation:** [docs/TESTING.md](./docs/TESTING.md) · workspace [../docs/TESTING.md](../docs/TESTING.md)
+
 ## License
 
 MIT
