@@ -2,6 +2,8 @@
 
 export { ByteReader } from './byte/ByteReader.js';
 export { loadWadFromArrayBuffer } from './parser/loadWad.js';
+export { mergeWads, loadWadStackFromArrayBuffers } from './parser/mergeWads.js';
+export { encodeWadToArrayBuffer, verifyWadRoundTrip } from './parser/encodeWad.js';
 export {
   parseClassicThingFlags,
   parseExtendedThingFlags,
@@ -34,6 +36,7 @@ export {
 
 export { categorizeWadLumpName, type WadLumpCategory } from './catalog/categorizeLump.js';
 export { collectCategoryNames, collectMarkerRangeNames } from './catalog/collectLumpNames.js';
+export { discoverMapNames, STOCK_IWAD_MAP_COUNTS } from './catalog/discoverMapNames.js';
 
 export {
   lumpCategoryToCode,

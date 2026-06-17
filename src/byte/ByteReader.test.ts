@@ -71,6 +71,13 @@ describe('ByteReader', () => {
     });
   });
 
+  describe('readLumpName8', () => {
+    it('truncates at first null like GZDoom TrimLumpName', () => {
+      expect(ByteReader.parseLumpName8(new Uint8Array([0x2d, 0, 0, 0, 0xc0, 0x04, 0, 0]))).toBe('-');
+      expect(ByteReader.parseLumpName8(new Uint8Array([0x57, 0x4f, 0x4f, 0x44, 0x31, 0, 0, 0]))).toBe('WOOD1');
+    });
+  });
+
   describe('readASCII', () => {
     it('reads a fixed-length ASCII string and strips null padding', () => {
       const reader = new ByteReader(bufferFrom([

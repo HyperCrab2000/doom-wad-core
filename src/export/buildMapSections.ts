@@ -23,15 +23,19 @@ export function buildVertices(map: WadMap): GzstateVertex[] {
   return map.VERTEXES.map((v) => ({ x: v.x, y: v.y }));
 }
 
+function toUint16(value: number): number {
+  return value & 0xffff;
+}
+
 export function buildSectors(map: WadMap, strings: string[]): GzstateSector[] {
   return map.SECTORS.map((sec) => ({
     floorHeight: sec.floorheight,
     ceilingHeight: sec.ceilingheight,
     lightLevel: sec.lightlevel,
-    special: sec.type,
+    special: toUint16(sec.type),
     tag: sec.tag,
-    floorTextureIndex: internString(strings, sec.floorpic.toUpperCase()),
-    ceilingTextureIndex: internString(strings, sec.ceilingpic.toUpperCase()),
+    floorTextureIndex: internString(strings, sec.floorpic),
+    ceilingTextureIndex: internString(strings, sec.ceilingpic),
     flags: 0,
   }));
 }
@@ -40,9 +44,9 @@ export function buildSidedefs(map: WadMap, strings: string[]): GzstateSideDef[] 
   return map.SIDEDEFS.map((side) => ({
     textureOffsetX: side.xOffset,
     textureOffsetY: side.yOffset,
-    topTextureIndex: internString(strings, side.topTexture.toUpperCase() || '-'),
-    bottomTextureIndex: internString(strings, side.bottomTexture.toUpperCase() || '-'),
-    midTextureIndex: internString(strings, side.midTexture.toUpperCase() || '-'),
+    topTextureIndex: internString(strings, side.topTexture),
+    bottomTextureIndex: internString(strings, side.bottomTexture),
+    midTextureIndex: internString(strings, side.midTexture),
     sectorIndex: side.sector,
   }));
 }
@@ -51,9 +55,9 @@ export function buildLinedefs(map: WadMap): GzstateLineDef[] {
   return map.LINEDEFS.map((line) => ({
     vertex1: line.v1,
     vertex2: line.v2,
-    flags: encodeClassicLineFlags(line.flags),
+    flags: line.rawFlags ?? encodeClassicLineFlags(line.flags),
     flags2: 0,
-    special: line.special,
+    special: toUint16(line.special),
     side0: sideIndex(line.sidenum[0]),
     side1: sideIndex(line.sidenum[1]),
     tag: line.tag ?? 0,

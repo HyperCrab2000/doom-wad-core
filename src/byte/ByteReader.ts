@@ -103,4 +103,19 @@ export class ByteReader {
 
     return result.replace(/\0+/, ''); //remove empty chars
   }
+
+  /** 8-byte Doom lump/texture name — matches GZDoom TrimLumpName (C-string + StripRight + upper). */
+  readLumpName8(): string {
+    const bytes = new Uint8Array(8);
+    for (let i = 0; i < 8; i++) bytes[i] = this.readUint8();
+    return ByteReader.parseLumpName8(bytes);
+  }
+
+  static parseLumpName8(bytes: Uint8Array): string {
+    const nullIdx = bytes.indexOf(0);
+    const end = nullIdx >= 0 ? nullIdx : bytes.length;
+    let name = '';
+    for (let i = 0; i < end; i++) name += String.fromCharCode(bytes[i]!);
+    return name.replace(/ +$/, '').toUpperCase();
+  }
 }

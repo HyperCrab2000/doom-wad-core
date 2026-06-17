@@ -1,6 +1,8 @@
 export interface LineDef {
   v1: number;
   v2: number;
+  /** Raw LINEDEFS lump flags word — must be preserved for GZSTATE parity. */
+  rawFlags?: number;
   special: number;
   tag?: number;
   sidenum: [number, number];

@@ -55,7 +55,7 @@ function extractTextures(
     const texOffset = texOffsets[i];
     lumpDataReader.setIndex(texOffset);
 
-    const texName = lumpDataReader.readASCII(8);
+    const texName = lumpDataReader.readLumpName8();
     lumpDataReader.skip(4);
     const texWidth = lumpDataReader.readInt16();
     const texHeight = lumpDataReader.readInt16();
@@ -181,8 +181,8 @@ function extractSectors(lumpDataReader: ByteReader) {
     const newSector: Sector = {
       floorheight: lumpDataReader.readInt16(),
       ceilingheight: lumpDataReader.readInt16(),
-      floorpic: lumpDataReader.readASCII(8).trim(),
-      ceilingpic: lumpDataReader.readASCII(8).trim(),
+      floorpic: lumpDataReader.readLumpName8(),
+      ceilingpic: lumpDataReader.readLumpName8(),
       lightlevel: lumpDataReader.readInt16(),
       type: lumpDataReader.readInt16(),
       tag: lumpDataReader.readInt16(),
@@ -203,14 +203,20 @@ function extractSidedefs(lumpDataReader: ByteReader) {
     sideDefs.push({
       xOffset: lumpDataReader.readInt16(),
       yOffset: lumpDataReader.readInt16(),
-      topTexture: lumpDataReader.readASCII(8).toUpperCase().trim(),
-      bottomTexture: lumpDataReader.readASCII(8).toUpperCase().trim(),
-      midTexture: lumpDataReader.readASCII(8).toUpperCase().trim(),
+      topTexture: lumpDataReader.readLumpName8(),
+      bottomTexture: lumpDataReader.readLumpName8(),
+      midTexture: lumpDataReader.readLumpName8(),
       sector: lumpDataReader.readInt16(),
     });
   }
 
   return sideDefs;
+}
+
+function lineFlagBits(rawFlags: number): number[] {
+  const bits: number[] = [];
+  for (let i = 0; i < 16; i++) bits.push((rawFlags >> i) & 1);
+  return bits;
 }
 
 function extractLinedefs(lumpDataReader: ByteReader, isExtended: boolean) {
@@ -219,7 +225,8 @@ function extractLinedefs(lumpDataReader: ByteReader, isExtended: boolean) {
   while (lumpDataReader.hasMore()) {
     const v1 = lumpDataReader.readInt16();
     const v2 = lumpDataReader.readInt16();
-    const flags = lumpDataReader.readBytesAsBits(2);
+    const rawFlags = lumpDataReader.readUint16();
+    const flags = lineFlagBits(rawFlags);
 
     let lineDef: LineDef;
 
@@ -227,6 +234,7 @@ function extractLinedefs(lumpDataReader: ByteReader, isExtended: boolean) {
       lineDef = {
         v1,
         v2,
+        rawFlags,
         flags: {
           impassible: Boolean(flags[0]),
           blockMonsters: Boolean(flags[1]),
@@ -259,6 +267,7 @@ function extractLinedefs(lumpDataReader: ByteReader, isExtended: boolean) {
       lineDef = {
         v1,
         v2,
+        rawFlags,
         flags: {
           impassible: !!flags[0],
           blockMonsters: !!flags[1],
@@ -403,7 +412,7 @@ function extractPatchNames(lumpDataReader: ByteReader): string[] {
 
   const pnames = new Array<string>();
   for (let i = 0; i < numPatches; i++) {
-    pnames.push(lumpDataReader.readASCII(8).trim().toUpperCase());
+    pnames.push(lumpDataReader.readLumpName8());
   }
 
   return pnames;
@@ -439,7 +448,7 @@ function lumpifyWad(
   for (let j = 0; j < numLumps; j++) {
     filepos = byteReader.readInt32();
     size = byteReader.readInt32();
-    lumpName = byteReader.readASCII(8).trim().toUpperCase();
+    lumpName = byteReader.readLumpName8();
 
     //extract the data into a hash now rather than later
     lumpData = arrayBuffer.slice(filepos, filepos + size);
