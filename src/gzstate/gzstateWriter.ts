@@ -197,6 +197,14 @@ function writeStringIndexList(values: number[]): Uint8Array {
   return new Uint8Array(writer.toArrayBuffer());
 }
 
+function writeRawLumpBytes(data: ArrayBuffer | undefined): Uint8Array | null {
+  if (!data || data.byteLength === 0) return null;
+  const writer = new BinaryWriter();
+  writer.writeUint32(data.byteLength);
+  writer.writeBytes(new Uint8Array(data));
+  return new Uint8Array(writer.toArrayBuffer());
+}
+
 function collectSectionPayloads(doc: GzstateDocument): SectionPayload[] {
   const payloads: SectionPayload[] = [
     { sectionId: GZSTATE_SECTION.STRING_TABLE, bytes: writeStringTable(doc.strings) },
@@ -220,6 +228,10 @@ function collectSectionPayloads(doc: GzstateDocument): SectionPayload[] {
     { sectionId: GZSTATE_SECTION.SPRITE_RASTERS, bytes: writeRasterDigests(doc.spriteRasters) },
     { sectionId: GZSTATE_SECTION.TEXTURE_RASTERS, bytes: writeRasterDigests(doc.textureRasters) },
   ];
+  const rejectBytes = writeRawLumpBytes(doc.mapReject);
+  if (rejectBytes) payloads.push({ sectionId: GZSTATE_SECTION.MAP_REJECT, bytes: rejectBytes });
+  const blockmapBytes = writeRawLumpBytes(doc.mapBlockmapRaw);
+  if (blockmapBytes) payloads.push({ sectionId: GZSTATE_SECTION.MAP_BLOCKMAP, bytes: blockmapBytes });
   return payloads.filter((p) => p.bytes.byteLength > 4 || p.sectionId === GZSTATE_SECTION.STRING_TABLE);
 }
 

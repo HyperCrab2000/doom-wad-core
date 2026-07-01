@@ -1,3 +1,4 @@
+import { crc32 } from '../gzstate/crc32.js';
 import type { Wad } from '../types/Wad.js';
 
 const WAD_LUMP_ENTRY_SIZE = 16;
@@ -50,7 +51,7 @@ export function encodeWadToArrayBuffer(wad: Wad): ArrayBuffer {
   return out.buffer;
 }
 
-/** Round-trip check: encode then parse should preserve lump catalog CRCs. */
+/** Round-trip check: encode then parse should preserve lump names, sizes, and payload CRCs. */
 export function verifyWadRoundTrip(original: Wad, roundTripped: Wad): boolean {
   if (original.lumpInfo.length !== roundTripped.lumpInfo.length) return false;
   for (let i = 0; i < original.lumpInfo.length; i++) {
@@ -58,6 +59,9 @@ export function verifyWadRoundTrip(original: Wad, roundTripped: Wad): boolean {
     const b = roundTripped.lumpInfo[i]!;
     if (String(a.name) !== String(b.name)) return false;
     if (a.data.byteLength !== b.data.byteLength) return false;
+    const crcA = crc32(new Uint8Array(a.data));
+    const crcB = crc32(new Uint8Array(b.data));
+    if (crcA !== crcB) return false;
   }
   return true;
 }

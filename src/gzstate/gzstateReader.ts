@@ -227,6 +227,12 @@ function readRasterDigests(reader: BinaryReader): GzstateRasterDigest[] {
   return digests;
 }
 
+function readRawLumpBytes(reader: BinaryReader): ArrayBuffer {
+  const size = reader.readUint32();
+  const bytes = reader.readBytes(size);
+  return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+}
+
 function readStringIndexList(reader: BinaryReader): number[] {
   const count = reader.readUint32();
   const values: number[] = [];
@@ -373,6 +379,12 @@ export function readGzstate(buffer: ArrayBuffer): GzstateDocument {
         doc.textureRasters = readRasterDigests(reader);
         break;
       case GZSTATE_SECTION.MAP_META:
+        break;
+      case GZSTATE_SECTION.MAP_REJECT:
+        doc.mapReject = readRawLumpBytes(reader);
+        break;
+      case GZSTATE_SECTION.MAP_BLOCKMAP:
+        doc.mapBlockmapRaw = readRawLumpBytes(reader);
         break;
       default:
         break;

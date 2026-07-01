@@ -4,6 +4,7 @@ export { ByteReader } from './byte/ByteReader.js';
 export { loadWadFromArrayBuffer } from './parser/loadWad.js';
 export { mergeWads, loadWadStackFromArrayBuffers } from './parser/mergeWads.js';
 export { encodeWadToArrayBuffer, verifyWadRoundTrip } from './parser/encodeWad.js';
+export { parseBlockmapFromArrayBuffer } from './parser/parseBlockmap.js';
 export {
   parseClassicThingFlags,
   parseExtendedThingFlags,
@@ -61,7 +62,27 @@ export {
 
 export { runFullParity, assertFullParity } from './parity/runFullParity.js';
 export type { FullParityResult, ParitySectionResult } from './parity/runFullParity.js';
+export {
+  assertLumpCatalogParity,
+  assertLumpFileParity,
+  assertMapDataParity,
+  formatMapDataParity,
+  readWadLumpDirectory,
+  runLumpCatalogParity,
+  runLumpFileParity,
+  runMapDataParity,
+} from './parity/wadDataParity.js';
+export type {
+  LumpCatalogParityMismatch,
+  LumpCatalogParityResult,
+  LumpFileParityMismatch,
+  LumpFileParityResult,
+  MapDataParityResult,
+  MapFieldParityMismatch,
+  WadLumpDirectoryEntry,
+} from './parity/wadDataParity.js';
 
+export { GZSTATE_MAGIC, GZSTATE_VERSION, GZSTATE_SECTION, GZSTATE_NO_SIDE } from './gzstate/constants';
 export { readGzstate, readGzstateFile } from './gzstate/gzstateReader.js';
 export { writeGzstate, internString } from './gzstate/gzstateWriter.js';
 export { diffGzstate, formatGzstateDiff } from './gzstate/diff.js';

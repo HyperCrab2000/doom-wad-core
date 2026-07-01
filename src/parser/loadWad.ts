@@ -1,11 +1,11 @@
 import { animatedFlatMap, animatedTextureMap } from '../constants/wadInfo.js';
 
 import { ByteReader } from '../byte/ByteReader.js';
+import { parseBlockmapFromArrayBuffer } from '../parser/parseBlockmap.js';
 import { parseClassicThingFlags, parseExtendedThingFlags } from '../parser/thingFlags.js';
 import { Lump, LumpName } from '../types/Lump.js';
 import { Wad } from '../types/Wad.js';
 import { Patch } from '../types/Patch.js';
-import { BlockMap } from '../types/BlockMap.js';
 import { Vertex } from '../types/Vertex.js';
 import { Node } from '../types/Node.js';
 import { Sector } from '../types/Sector.js';
@@ -125,41 +125,6 @@ const extractFlats = (
 
   return returnedAnimatedFlatKey;
 };
-
-function extractBlockmap(lumpDataReader: ByteReader) {
-  const blockMap: BlockMap = {
-    header: {
-      x: lumpDataReader.readInt16(),
-      y: lumpDataReader.readInt16(),
-      columns: lumpDataReader.readInt16(),
-      rows: lumpDataReader.readInt16(),
-    },
-    blocks: [],
-  };
-
-  const numBlocks = blockMap.header.columns * blockMap.header.rows;
-  const blockIndexes = [];
-  for (let i = 0; i < numBlocks; i++) {
-    blockIndexes.push(lumpDataReader.readUint16());
-  }
-
-  for (let i = 0; i < blockIndexes.length; i++) {
-    lumpDataReader.setIndex(blockIndexes[i] * 2 + 2); //skip the first 0x0000 entry
-
-    //keep reading the line definition indexes for the current block
-    const block = new Array<number>();
-    let lineIndex;
-
-    //keep reading the line definition indexes until we hit the end token
-    while ((lineIndex = lumpDataReader.readUint16()) != 0xffff) {
-      block.push(lineIndex);
-    }
-
-    blockMap.blocks.push(block);
-  }
-
-  return blockMap;
-}
 
 function extractVertexes(lumpDataReader: ByteReader) {
   const vertexes = new Array<Vertex>();
@@ -598,7 +563,7 @@ function handleLumpType(params: {
       break;
     }
     case LumpName.BLOCKMAP: {
-      lumpData = extractBlockmap(lumpDataReader);
+      lumpData = parseBlockmapFromArrayBuffer(lumpData as ArrayBuffer);
       break;
     }
     case LumpName.VERTEXES: {
@@ -732,6 +697,9 @@ export const loadWadFromArrayBuffer = (arrayBuffer: ArrayBuffer): Wad => {
 
     //parse all of the data in the lumps and load them into object structures that are useful
     const lumpDataReader = new ByteReader(lumpData);
+    if (mode === LoadMode.map && lumpName === LumpName.BLOCKMAP) {
+      wadinfo.maps[mapName]!.BLOCKMAP_RAW = lumpData as ArrayBuffer;
+    }
     lumpData = handleLumpType({
       lumpName,
       wadinfo,

@@ -133,6 +133,12 @@ export interface GzstateDocument {
   flatRasters: GzstateRasterDigest[];
   spriteRasters: GzstateRasterDigest[];
   textureRasters: GzstateRasterDigest[];
+  /** Raw REJECT lump bytes for the exported map. */
+  mapReject?: ArrayBuffer;
+  /** Raw BLOCKMAP lump bytes for the exported map. */
+  mapBlockmapRaw?: ArrayBuffer;
+  /** Parsed BLOCKMAP (in-memory only; wire uses mapBlockmapRaw). */
+  mapBlockmap?: import('../types/BlockMap.js').BlockMap;
 }
 
 export interface GzstateRasterDigest {

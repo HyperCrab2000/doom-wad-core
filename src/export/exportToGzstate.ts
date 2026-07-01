@@ -72,5 +72,7 @@ export function exportToGzstate(wad: Wad, mapName: string, engineTag = 'DOOM-WAD
     flatRasters: buildFlatRasterDigests(wad, strings),
     spriteRasters: buildSpriteRasterDigests(wad, strings),
     textureRasters: buildTextureRasterDigests(wad, strings),
+    mapReject: map.REJECT as ArrayBuffer | undefined,
+    mapBlockmapRaw: map.BLOCKMAP_RAW as ArrayBuffer | undefined,
   };
 }
